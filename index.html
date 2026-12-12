@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADAR LEADS — Oportunidades comerciais</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#16213e; --muted:#64748b;
+    --accent:#2563eb; --accent-dark:#1d4ed8; --ok:#16a34a; --warn:#d97706;
+    --border:#e2e8f0; --chip-bg:#eff6ff; --chip-ink:#1d4ed8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:28px 20px;text-align:center}
+  header h1{font-size:1.7rem;letter-spacing:.06em}
+  header p{opacity:.85;margin-top:6px;font-size:.92rem}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(22,33,62,.06)}
+  .grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  select,input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:.95rem;background:#fff;color:var(--ink)}
+  select:focus,input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .filters label{display:flex;align-items:center;gap:7px;margin:0;text-transform:none;font-size:.9rem;font-weight:500;color:var(--ink);background:var(--bg);border:1px solid var(--border);padding:8px 12px;border-radius:9px;cursor:pointer}
+  .filters input{accent-color:var(--accent)}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 26px;font-size:1rem;font-weight:600;cursor:pointer;margin-top:16px;width:100%}
+  .btn:hover{background:var(--accent-dark)}
+  .btn:disabled{background:#94a3b8;cursor:wait}
+  .btn-sec{background:#fff;color:var(--accent);border:1px solid var(--accent);width:auto;padding:9px 18px;font-size:.88rem}
+  .btn-sec:hover{background:var(--chip-bg)}
+  #status{margin-top:14px;font-size:.9rem;color:var(--muted);min-height:1.2em}
+  #status.err{color:#dc2626}
+  .summary{display:none;margin:18px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .summary.show{display:flex}
+  .count-chip{background:var(--chip-bg);color:var(--chip-ink);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600}
+  .cards{display:grid;gap:12px;margin-top:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:12px;padding:16px 18px}
+  .card.pend{border-left-color:var(--warn)}
+  .card h3{font-size:1.05rem;margin-bottom:4px}
+  .meta{color:var(--muted);font-size:.87rem;display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+  .tag{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:3px 10px;margin-top:6px;margin-right:6px}
+  .tag.no-site{background:#fef3c7;color:#92400e}
+  .tag.has-site{background:#dcfce7;color:#166534}
+  .tag.pend{background:#f1f5f9;color:#475569}
+  .tag.soc{background:var(--chip-bg);color:var(--chip-ink)}
+  .card a{color:var(--accent);text-decoration:none;font-weight:600;font-size:.88rem}
+  .card a:hover{text-decoration:underline}
+  .na{color:#94a3b8;font-style:italic}
+  footer{margin-top:26px;font-size:.78rem;color:var(--muted);text-align:center;line-height:1.6}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>RADAR LEADS</h1>
+  <p>Encontra oportunidades comerciais: estabelecimentos sem website registado nas fontes consultadas.</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <label for="categoria">Categoria do negócio</label>
+        <select id="categoria">
+          <option value="dentista" selected>Clínicas dentárias</option>
+          <option value="farmacia">Farmácias</option>
+          <option value="clinica">Clínicas e consultórios médicos</option>
+          <option value="restaurante">Restaurantes</option>
+          <option value="beleza">Salões de beleza e cabeleireiros</option>
+          <option value="advogado">Advogados</option>
+          <option value="imobiliaria">Imobiliárias</option>
+          <option value="auto">Oficinas auto</option>
+          <option value="custom">Personalizado (tag OSM)…</option>
+        </select>
+      </div>
+      <div>
+        <label for="cidade">Cidade</label>
+        <input type="text" id="cidade" value="Luanda, Angola" placeholder="Ex.: Luanda, Angola">
+      </div>
+    </div>
+    <div id="customWrap" style="display:none;margin-top:14px">
+      <label for="customTag">Tag OpenStreetMap (ex.: shop=supermarket)</label>
+      <input type="text" id="customTag" placeholder="chave=valor">
+    </div>
+    <div class="filters">
+      <label><input type="checkbox" id="fSemSite" checked> Sem website registado</label>
+      <label><input type="checkbox" id="fComTel" checked> Com telefone</label>
+      <label><input type="checkbox" id="fComSoc" checked> Com redes sociais</label>
+    </div>
+    <button class="btn" id="btnBuscar">Pesquisar estabelecimentos</button>
+    <div id="status"></div>
+  </div>
+
+  <div class="summary" id="summary">
+    <span class="count-chip" id="chipTotal"></span>
+    <span class="count-chip" id="chipFiltro" style="background:#f1f5f9;color:#475569"></span>
+    <button class="btn btn-sec" id="btnCsv">Exportar CSV</button>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <footer>
+    Dados 100% reais obtidos em tempo real das APIs públicas
+    <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a> e
+    <a href="https://overpass-api.de/" target="_blank" rel="noopener">Overpass</a> ·
+    Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>.<br>
+    Este site não inventa informação: o que a fonte não tem aparece como «não disponível».
+    «Sem website registado» significa sem website encontrado no OpenStreetMap na data da pesquisa.
+  </footer>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const NA = '<span class="na">não disponível</span>';
+
+const CATEGORIAS = {
+  dentista:    ['amenity=dentist', 'healthcare=dentist'],
+  farmacia:    ['amenity=pharmacy'],
+  clinica:     ['amenity=clinic', 'amenity=doctors', 'healthcare=doctor'],
+  restaurante: ['amenity=restaurant'],
+  beleza:      ['shop=beauty', 'shop=hairdresser'],
+  advogado:    ['office=lawyer'],
+  imobiliaria: ['shop=estate_agent', 'office=estate_agent'],
+  auto:        ['shop=car_repair'],
+};
+
+let ultimosResultados = [];
+
+$('categoria').addEventListener('change', e => {
+  $('customWrap').style.display = e.target.value === 'custom' ? 'block' : 'none';
+});
+
+function tagList() {
+  if ($('categoria').value === 'custom') {
+    const t = $('customTag').value.trim();
+    if (!/^[a-z_]+(:[a-z_]+)?=[^=]+$/i.test(t)) throw new Error('Tag personalizada inválida. Usa o formato chave=valor, ex.: shop=supermarket');
+    return [t];
+  }
+  return CATEGORIAS[$('categoria').value];
+}
+
+async function geocodificar(cidade) {
+  const url = 'https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(cidade) + '&format=json&limit=5&accept-language=pt';
+  const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!r.ok) throw new Error('Nominatim respondeu ' + r.status);
+  const j = await r.json();
+  if (!j.length) throw new Error('Cidade não encontrada: ' + cidade);
+  return j.find(x => x.osm_type === 'relation') || j[0];
+}
+
+function bboxDe(de) {
+  const b = de.boundingbox;
+  if (!b || b.length !== 4) return null;
+  return { s: b[0], w: b[2], n: b[1], e: b[3] };
+}
+
+async function overpass(tags, bbox) {
+  const unions = tags.map(t => {
+    const [k, ...rest] = t.split('=');
+    const v = rest.join('=');
+    return `nwr["${k}"="${v}"]({{bbox}});`;
+  }).join('\n');
+  const filtro = bbox.s + ',' + bbox.w + ',' + bbox.n + ',' + bbox.e;
+  const q = `[out:json][timeout:60];({{unions}});out center tags;`.replace('{{unions}}', unions).replace(/\{\{bbox\}\}/g, filtro);
+  const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  let ultimoErro;
+  for (const ep of endpoints) {
+    try {
+      const r = await fetch(ep, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (!r.ok) throw new Error('Overpass respondeu ' + r.status);
+      return await r.json();
+    } catch (e) { ultimoErro = e; }
+  }
+  throw ultimoErro || new Error('Overpass indisponível');
+}
+
+function primeiro(el, chaves) {
+  for (const c of chaves) {
+    const v = (el.tags || {})[c];
+    if (v && String(v).trim()) return String(v).trim();
+  }
+  return null;
+}
+
+function processar(json) {
+  const vistos = new Set();
+  const out = [];
+  for (const el of json.elements || []) {
+    if (!el.tags || !el.tags.name) continue;
+    const key = el.type + '/' + el.id;
+    if (vistos.has(key)) continue;
+    vistos.add(key);
+    const t = el.tags;
+    const lat = el.lat || (el.center && el.center.lat);
+    const lon = el.lon || (el.center && el.center.lon);
+    const telefone = primeiro(el, ['phone', 'contact:phone', 'contact:mobile', 'contact:whatsapp']);
+    const website = primeiro(el, ['website', 'contact:website', 'url', 'contact:url']);
+    const redes = [];
+    const sociais = [
+      ['contact:facebook', 'Facebook'], ['facebook', 'Facebook'],
+      ['contact:instagram', 'Instagram'], ['instagram', 'Instagram'],
+      ['contact:whatsapp', 'WhatsApp'],
+      ['contact:twitter', 'X/Twitter'], ['twitter', 'X/Twitter'],
+      ['contact:youtube', 'YouTube'], ['youtube', 'YouTube'],
+      ['contact:tiktok', 'TikTok'], ['tiktok', 'TikTok'],
+      ['contact:linkedin', 'LinkedIn'], ['linkedin', 'LinkedIn'],
+      ['contact:messenger', 'Messenger'],
+    ];
+    for (const [k, nome] of sociais) {
+      const v = t[k];
+      if (v && String(v).trim()) redes.push({ nome, valor: String(v).trim() });
+    }
+    const zona = t['addr:suburb'] || t['addr:district'] || t['addr:city'] || t['addr:town'] || null;
+    const endereco = [t['addr:street'] ? t['addr:street'] + (t['addr:housenumber'] ? ' ' + t['addr:housenumber'] : '') : null, zona].filter(Boolean).join(', ') || null;
+    out.push({
+      id: key, nome: t.name, zona, endereco, telefone, website, redes,
+      lat, lon,
+      osm: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+      mapa: lat && lon ? 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lon : null,
+    });
+  }
+  return out;
+}
+
+function aplicarFiltros(dados) {
+  const semSite = $('fSemSite').checked, comTel = $('fComTel').checked, comSoc = $('fComSoc').checked;
+  return dados.filter(d =>
+    (!semSite || !d.website) &&
+    (!comTel || d.telefone) &&
+    (!comSoc || d.redes.length > 0)
+  );
+}
+
+function renderizar(filtrados, total) {
+  const box = $('cards');
+  box.innerHTML = '';
+  $('chipTotal').textContent = total + ' estabelecimentos encontrados na fonte';
+  $('chipFiltro').textContent = filtrados.length + ' correspondem aos filtros';
+  $('summary').classList.add('show');
+  $('summary').style.display = 'flex';
+  if (!filtrados.length) {
+    box.innerHTML = '<div class="card pend"><h3>Nenhum resultado com estes filtros</h3><div class="meta">Ajusta os filtros, a categoria ou a cidade. Não são apresentados dados fictícios.</div></div>';
+    return;
+  }
+  for (const d of filtrados) {
+    const pendente = !d.telefone && !d.redes.length;
+    const card = document.createElement('div');
+    card.className = 'card' + (pendente ? ' pend' : '');
+    const socHtml = d.redes.length
+      ? d.redes.map(r => {
+          const v = r.valor.replace(/^@/, '');
+          let href;
+          if (/^https?:\/\//i.test(r.valor)) href = r.valor;
+          else if (r.nome === 'WhatsApp') href = 'https://wa.me/' + v.replace(/\D/g, '');
+          else href = 'https://' + r.nome.toLowerCase().replace('x/twitter', 'twitter') + '.com/' + v;
+          return `<span class="tag soc"><a href="${esc(href)}" target="_blank" rel="noopener" style="color:inherit">${r.nome}: ${esc(r.valor)}</a></span>`;
+        }).join(' ')
+      : '<span class="tag pend">Sem redes sociais registadas</span>';
+    const telHtml = d.telefone
+      ? `<a href="tel:${d.telefone.replace(/\s+/g, '')}">${d.telefone}</a>`
+      : NA;
+    card.innerHTML = `
+      <h3>${esc(d.nome)}</h3>
+      <div class="meta">
+        <span>📍 ${d.endereco ? esc(d.endereco) : NA}</span>
+        <span>📞 ${telHtml}</span>
+        ${d.mapa ? `<a href="${d.mapa}" target="_blank" rel="noopener">Abrir localização ↗</a>` : (d.osm ? `<a href="${d.osm}" target="_blank" rel="noopener">Ver no OpenStreetMap ↗</a>` : '')}
+      </div>
+      ${d.website
+        ? `<span class="tag has-site">Website: <a href="${esc(d.website)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.website)}</a></span>`
+        : '<span class="tag no-site">Sem website registado</span>'}
+      ${socHtml}
+      <span class="tag ${pendente ? 'pend' : 'has-site'}">${pendente ? 'Verificação pendente' : 'Dados OpenStreetMap'}</span>`;
+    box.appendChild(card);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+$('btnBuscar').addEventListener('click', async () => {
+  const btn = $('btnBuscar');
+  const st = $('status');
+  btn.disabled = true;
+  st.className = '';
+  st.textContent = 'A localizar a cidade…';
+  try {
+    const de = await geocodificar($('cidade').value.trim());
+    const bbox = bboxDe(de);
+    if (!bbox) throw new Error('Não foi possível definir a área de pesquisa para esta localização. Tenta uma cidade ou município.');
+    const rotulo = de.display_name.split(',').slice(0, 2).join(', ');
+    st.textContent = 'A consultar o OpenStreetMap em ' + rotulo + '… (pode demorar alguns segundos)';
+    const tags = tagList();
+    const json = await overpass(tags, bbox);
+    const dados = processar(json);
+    ultimosResultados = dados;
+    const filtrados = aplicarFiltros(dados);
+    renderizar(filtrados, dados.length);
+    st.textContent = 'Concluído. Fonte: OpenStreetMap (Overpass), consulta em tempo real.';
+  } catch (e) {
+    st.className = 'err';
+    st.textContent = 'Erro: ' + (e.message || e) + ' — não foram apresentados dados fictícios.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('btnCsv').addEventListener('click', () => {
+  const filtrados = aplicarFiltros(ultimosResultados);
+  if (!filtrados.length) return;
+  const linhas = [['Nome', 'Zona', 'Endereço', 'Telefone', 'Website', 'Redes sociais', 'Latitude', 'Longitude', 'OpenStreetMap']];
+  for (const d of filtrados) {
+    linhas.push([
+      d.nome, d.zona || '', d.endereco || '', d.telefone || '', d.website || '',
+      d.redes.map(r => r.nome + ': ' + r.valor).join(' | '),
+      d.lat ?? '', d.lon ?? '', d.osm,
+    ]);
+  }
+  const csv = '\ufeff' + linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'radar-leads.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
